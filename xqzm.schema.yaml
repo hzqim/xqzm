@@ -1,0 +1,197 @@
+# Rime schema settings
+# encoding: utf-8
+# generated at 2024-10-31 16:24:59.132966 by 小泉
+# vim: et:ts=2:sw=2:sts=2:fenc=utf8:ft=yaml
+#
+# [Description]
+#   小泉全郑，超大字集，超大词库，超多符号表情，带九万多单字声调拼音，七万多词组拼音，带有 cjk 字集拆分
+---
+
+schema:
+  schema_id: xqzm
+  name: 小泉郑码
+  version: "0.6.4"
+  author:
+    - "xq / 风入松"
+  description: |
+    小泉全郑，超大字集，超大词库，超多符号表情，带九万多单字声调拼音，七万多词组拼音，带有 cjk 字集拆分
+    输入 ` 进入拼音反查，依赖 pinyin_xq 方案
+  dependencies:
+    - pinyin_xq
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: ["中文", "西文"]
+  - name: full_shape
+    states: ["半角", "全角"]
+  - options: [char_cjk, char_all]
+    reset: 1
+    states: ["常用字", "所有字"]
+  - name: s2t
+    states: [常规, 繁体]
+    reset: 0
+  - name: emoji_suggestion
+    states: [ "🈚︎", "🈶️" ]
+    reset: 1
+  - name: pinyin_tip
+    states: ["拼", "pīn"]
+    reset: 0
+  - name: xqzm_spelling
+    states: ["拆", "扌斥"]
+    reset: 0
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - echo_translator
+    - punct_translator
+    - table_translator
+    - reverse_lookup_translator
+    - history_translator@history
+    - lua_translator@date_translator
+    - lua_translator@lunar_translator
+    - lua_translator@number_translator
+  filters:
+    - lua_filter@character_filter
+    - simplifier@emoji_suggestion
+    - simplifier@pinyin_tip
+    - simplifier@xqzm_spelling
+    - simplifier
+    - reverse_lookup_filter@zhengma_lookup
+    - uniquifier
+
+## https://github.com/LEOYoon-Tsaw/Rime_collections/blob/master/Rime_description.md
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  max_code_length: 4
+  auto_clear: auto
+  auto_select: true
+  auto_select_pattern: "^.{4}$"
+
+translator:
+  dictionary: &dict xqzm
+  initial_quality: 1000
+  # enable_charset_filter: false
+  enable_sentence: false
+  enable_encoder: false
+  enable_user_dict: false
+  encode_commit_history: false
+  max_phrase_length: 2
+  enable_completion: true
+
+
+simplifier:
+  opencc_config: s2hk.json
+  option_name: s2t
+  tags: [abc]
+  tips: all
+
+emoji_suggestion:
+  opencc_config: emoji.json
+  option_name: emoji_suggestion
+  tips: none
+  inherit_comment: false
+
+pinyin_tip:
+  opencc_config: py.json
+  option_name: pinyin_tip
+  show_in_comment: true
+  # overwrite_comment: true
+  comment_format:
+    - "xform@'@/@"
+  tags: [abc]
+  tips: all
+
+xqzm_spelling:
+  opencc_config: xqzm_spelling.json
+  option_name: xqzm_spelling
+  show_in_comment: true
+  comment_format:
+    - "xform@_@ @"
+  tags:
+    - abc
+    - reverse_lookup
+  tips: char
+
+
+reverse_lookup:
+  closing_tips: "〔郑码〕"
+  dictionary: pinyin_xq
+  prefix: "`"
+  # suffix: ";"
+  tips: 〔拼音反查〕
+  initial_quality: 1
+  preedit_format:
+    - "xform/([nl])v/$1ü/"
+    - "xform/([nl])ue/$1üe/"
+    - "xform/([jqxy])v/$1u/"
+
+zhengma_lookup:
+  tags: [abc, pinyin]
+  dictionary: *dict
+  overwrite_comment: false
+
+history:
+  input: hl
+  size: 1
+  initial_quality: 1
+
+# 下面是默认值，可根据需要修改
+# date_translator:
+#   date: date
+#   time: time
+#   week: week
+#   vers: vers
+#   datetime: dtt
+#   timestamp: ts
+
+lunar_translator:
+  key_word: luna
+  quality: 1
+
+key_binder:
+  import_preset: default
+  bindings:
+    - {when: has_menu, accept: semicolon, send: 2}
+    - {when: has_menu, accept: apostrophe, send: 3}
+    - {when: has_menu, accept: period, send: period}
+    - {when: always, accept: Control+Shift+E, toggle: emoji_suggestion}
+    - {when: always, accept: Control+Shift+F, toggle: s2t}
+    - {when: always, accept: Control+Shift+P, toggle: pinyin_tip}
+    - {when: always, accept: Control+Shift+S, toggle: xqzm_spelling}
+
+editor:
+  bindings:
+    "Control+Return": commit_comment
+
+punctuator:
+  import_preset: default
+  half_shape:
+    '#' : '#'
+    '=' : '='
+    '\\': '、'
+
+recognizer:
+  import_preset: default
+  patterns:
+    reverse_lookup: "`[a-z]*'?$"
+    punct: "^/([0-9]0?|[A-Za-z]+)$"
+    unicode: "^U[a-f0-9]+"            # 响应 Unicode
+    number: "^R[0-9]+[.]?[0-9]*"      # 响应 number_translator
+

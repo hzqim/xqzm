@@ -1,0 +1,35 @@
+# dictionary: xqzm
+# encoding: utf-8
+# vim: noet:ts=8::sw=8:sts=8:fenc=utf8:ft=yaml
+# generated at 2024-10-31 16:24:57.730855 by 小泉
+#
+# 小泉郑码码表，超大字集，超大词库
+#
+---
+name: xqzm
+version: "0.6.4"
+sort: weight
+use_preset_vocabulary: false
+columns:
+  - text
+  - code
+  - weight
+  - stem
+encoder:
+  rules:
+    - length_equal: 2
+      formula: "AaAbBaBb"
+    - length_equal: 3
+      formula: "AaBaBbCa"
+    - length_in_range: [4, 10]
+      formula: "AaBaCaDa"
+
+import_tables:
+  - xqzm_main
+  - xqzm_custom
+
+...
+
+# table begins
+
+

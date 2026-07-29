@@ -1,0 +1,9 @@
+# encoding: utf-8
+
+patch:
+    schema_list:
+        - schema: xqjz
+        - schema: xqzm
+        - schema: pinyin_xq
+
+
